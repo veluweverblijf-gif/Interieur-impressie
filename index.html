@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Stylecoach">
-<link rel="manifest" href="manifest.json?v=3">
+<link rel="manifest" href="manifest.json?v=4">
 <link rel="icon" href="icon-192.png?v=3">
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,6 +38,7 @@ header{padding-top:env(safe-area-inset-top,0px);background:rgba(11,16,24,.92);-w
 header .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-block:14px}
 .logo{font:600 14px/1 var(--f-body);letter-spacing:.32em;text-transform:uppercase}
 .sub{font:400 17px/1 var(--f-display);color:var(--muted);margin-top:5px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.who{font:400 17px/1.2 var(--f-display);color:var(--fg2);text-align:right}
 .by{font:italic 400 13px/1 var(--f-display);color:var(--gold);letter-spacing:.01em}
 .mark-c{width:34px;height:34px;flex:none;border-radius:8px;background:#0E1A2B;border:1px solid var(--line2);display:grid;place-items:center;font:700 19px/1 var(--f-body);color:#F3EFE8;position:relative}
 .mark-c::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#E5262E;right:7px;bottom:9px}
@@ -155,6 +156,7 @@ footer i{font-family:var(--f-display);color:var(--gold);font-size:14px}
       <span class="mark-c" aria-hidden="true">s</span>
       <div><div class="logo">Comfora</div><div class="sub">Stylecoach <span class="by">by Nicolaas</span></div></div>
     </div>
+    <span class="who" id="who"></span>
   </div>
 </header>
 
@@ -172,10 +174,14 @@ footer i{font-family:var(--f-display);color:var(--gold);font-size:14px}
         <select id="prov"><option value="openai">OpenAI (ChatGPT)</option><option value="gemini">Google Gemini (Nano Banana)</option></select></label>
       <label class="field"><span id="keyLbl">API-sleutel</span><input id="key" type="password" autocomplete="off"></label>
       <p class="small-note" id="keyHelp"></p>
+      <div id="teamAdmin" class="inner" hidden>
+        <p class="small-note">Je bent beheerder. De sleutel, het model en de kwaliteit die je hier opslaat gelden voor het hele team. Biels en Marc zien dit blok niet.</p>
+      </div>
       <div class="grid2">
         <label class="field"><span>Model</span><select id="model"></select></label>
         <label class="field"><span>Kwaliteit</span><select id="size"></select></label>
       </div>
+      <div class="row" id="teamSaveRow" hidden><button type="button" id="teamSave">Opslaan voor het team</button><span class="small-note" id="teamSt"></span></div>
     </div>
   </details>
 
@@ -254,8 +260,11 @@ function setProv(){const pv=$('prov').value,c=PROV[pv];store.set('ii_prov',pv);
   $('model').innerHTML=c.models.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');$('model').value=store.get('ii_model_'+pv)||c.models[0][0];if(!$('model').value)$('model').value=c.models[0][0];
   $('size').innerHTML=c.sizes.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');$('size').value=store.get('ii_size_'+pv)||c.defSize;if(!$('size').value)$('size').value=c.defSize}
 $('prov').value=store.get('ii_prov')||'openai';setProv();
-$('instel').open=!$('key').value;
-const provName=()=>$('prov').selectedOptions[0].textContent.split(' (')[0];const sumUpd=()=>{$('instelSum').textContent=provName()+($('key').value?'':' · sleutel ontbreekt')};sumUpd();$('prov').addEventListener('change',sumUpd);$('key').addEventListener('input',sumUpd);
+const FN='https://xhcfjfgbtqykrgzkcjrh.supabase.co/functions/v1/stylecoach';
+const urlCode=new URLSearchParams(location.search).get('c');if(urlCode)store.set('sc_code',urlCode);
+S.code=(urlCode||store.get('sc_code')||'').trim();S.team=null;
+$('instel').open=!$('key').value;if(S.code)$('instel').hidden=true;
+const provName=()=>$('prov').selectedOptions[0].textContent.split(' (')[0];const sumUpd=()=>{$('instelSum').textContent=S.team?('Team · '+provName()+(S.team.hasKey?'':' · sleutel ontbreekt')):(provName()+($('key').value?'':' · sleutel ontbreekt'))};sumUpd();$('prov').addEventListener('change',sumUpd);$('key').addEventListener('input',sumUpd);
 $('prov').onchange=setProv;
 $('key').oninput=()=>store.set(PROV[$('prov').value].key,$('key').value.trim());
 $('model').onchange=()=>store.set('ii_model_'+$('prov').value,$('model').value);
@@ -370,7 +379,32 @@ async function callOpenAI(parts){const key=$('key').value.trim();if(!key)throw n
   if(!r.ok){const m=d.error?.message||r.status;throw new Error('OpenAI: '+m+(/verif/i.test(m)?' — Verifieer je organisatie op platform.openai.com/settings/organization/general.':'')+(/billing|quota|credit/i.test(m)?' — Koop tegoed op platform.openai.com/settings/organization/billing.':''))}
   const b=d.data?.[0]?.b64_json;if(!b)throw new Error('Geen beeld ontvangen van OpenAI. Probeer opnieuw.');
   const mime='image/png';return{mime,b64:b,url:`data:${mime};base64,${b}`}}
-const callAPI=parts=>$('prov').value==='openai'?callOpenAI(parts):callGemini(parts);
+async function fn(body,ms=30000){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);let r;
+  try{r=await fetch(FN,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-stylecoach-code':S.code},body:JSON.stringify(body)})}
+  catch(e){throw new Error(e.name==='AbortError'?'Time-out: geen antwoord binnen '+Math.round(ms/60000)+' minuten.':'Geen verbinding met de Stylecoach-server.')}finally{clearTimeout(t)}
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Serverfout '+r.status));return d}
+async function callTeam(parts){const r0=S.room.w/S.room.h;
+  const d=await fn({action:'generate',parts,aspect:closestRatio(S.room.w,S.room.h),size:r0>1.15?'1536x1024':r0<0.87?'1024x1536':'1024x1024'},360000);
+  return{mime:d.mime,b64:d.b64,url:`data:${d.mime};base64,${d.b64}`}}
+const callAPI=parts=>S.team?callTeam(parts):$('prov').value==='openai'?callOpenAI(parts):callGemini(parts);
+function teamUI(){const w=S.team;$('who').textContent='Hoi '+w.naam;
+  if(!w.admin){$('instel').hidden=true;return}
+  $('instel').hidden=false;$('teamAdmin').hidden=false;$('teamSaveRow').hidden=false;
+  if($('prov').value!==w.provider){$('prov').value=w.provider;setProv()}
+  if([...$('model').options].some(o=>o.value===w.model))$('model').value=w.model;
+  if([...$('size').options].some(o=>o.value===w.quality))$('size').value=w.quality;
+  teamKeyUI();sumUpd()}
+function teamKeyUI(){const w=S.team;if(!w||!w.admin)return;const pv=$('prov').value;const has=pv==='gemini'?w.hasGemini:w.hasOpenAI;
+  $('keyLbl').textContent='Teamsleutel '+(pv==='openai'?'OpenAI':'Google Gemini');$('key').placeholder=has?'Ingesteld — laat leeg om te houden':(pv==='openai'?'sk-…':'AIza…');
+  if(has)$('key').value='';$('instel').open=!w.hasKey}
+$('prov').addEventListener('change',teamKeyUI);
+$('teamSave').onclick=async()=>{const pv=$('prov').value;const body={action:'config',provider:pv,model:$('model').value,quality:$('size').value};
+  const k=$('key').value.trim();if(k)body[pv+'_key']=k;
+  $('teamSave').disabled=true;$('teamSt').textContent='Opslaan…';
+  try{await fn(body);S.team=await fn({action:'whoami'});teamUI();$('teamSt').textContent='Opgeslagen voor het team.'}
+  catch(e){$('teamSt').textContent=e.message}finally{$('teamSave').disabled=false}};
+(async()=>{if(!S.code)return;try{S.team=await fn({action:'whoami'});teamUI()}
+  catch(e){S.team=null;$('instel').hidden=false;status(e.message,true)}})();
 function busy(on){for(const b of ['go','again','fixGo'])$(b).disabled=on}
 
 async function generate(){if(!S.room)return status('Laad eerst een kamerfoto (stap 2).',true);
