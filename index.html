@@ -86,17 +86,17 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
 <section>
   <div class="card">
     <h2>1. Instellingen</h2>
-    <label for="key">Google Gemini API-sleutel</label>
-    <input id="key" type="password" autocomplete="off" placeholder="AIza…">
-    <p class="small">Wordt alleen in deze browser bewaard. Aan te maken op <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (betaald account nodig voor beeldmodellen).</p>
+    <label for="prov">Beelddienst</label>
+    <select id="prov">
+      <option value="openai">OpenAI (ChatGPT)</option>
+      <option value="gemini">Google Gemini (Nano Banana)</option>
+    </select>
+    <label for="key" id="keyLbl">API-sleutel</label>
+    <input id="key" type="password" autocomplete="off">
+    <p class="small" id="keyHelp"></p>
     <div class="row">
-      <div><label for="model">Model</label>
-        <select id="model">
-          <option value="gemini-3-pro-image">Nano Banana Pro (beste kwaliteit)</option>
-          <option value="gemini-3.1-flash-image">Nano Banana 2 (sneller, goedkoper)</option>
-        </select></div>
-      <div style="flex:0 0 110px"><label for="size">Resolutie</label>
-        <select id="size"><option>1K</option><option selected>2K</option><option>4K</option></select></div>
+      <div><label for="model">Model</label><select id="model"></select></div>
+      <div style="flex:0 0 110px"><label for="size">Kwaliteit</label><select id="size"></select></div>
     </div>
   </div>
 
@@ -161,12 +161,20 @@ const S={room:null,prods:[],marking:null,versions:[],cur:-1,promptDirty:false,ne
 const RATIOS=['1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-$('key').value=store.get('ii_key')||'';
-$('model').value=store.get('ii_model')||'gemini-3-pro-image';
-$('size').value=store.get('ii_size')||'2K';
-$('key').oninput=()=>store.set('ii_key',$('key').value.trim());
-$('model').onchange=()=>store.set('ii_model',$('model').value);
-$('size').onchange=()=>store.set('ii_size',$('size').value);
+const PROV={
+  openai:{key:'ii_key_openai',ph:'sk-…',help:'Aan te maken op <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>. Los van een ChatGPT-abonnement: tegoed kopen bij Billing. Mogelijk vraagt OpenAI eenmalig om organisatieverificatie.',
+    models:[['chatgpt-image-latest','ChatGPT Images (nieuwste)'],['gpt-image-2','GPT Image 2']],sizes:[['high','Hoog'],['medium','Middel'],['low','Laag (snel)']],defSize:'high'},
+  gemini:{key:'ii_key',ph:'AIza…',help:'Aan te maken op <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (betaald account nodig voor beeldmodellen).',
+    models:[['gemini-3-pro-image','Nano Banana Pro (beste kwaliteit)'],['gemini-3.1-flash-image','Nano Banana 2 (sneller)']],sizes:[['1K','1K'],['2K','2K'],['4K','4K']],defSize:'2K'}};
+function setProv(){const pv=$('prov').value,c=PROV[pv];store.set('ii_prov',pv);
+  $('key').value=store.get(c.key)||'';$('key').placeholder=c.ph;$('keyLbl').textContent=(pv==='openai'?'OpenAI':'Google Gemini')+' API-sleutel';$('keyHelp').innerHTML='Wordt alleen op dit toestel bewaard. '+c.help;
+  $('model').innerHTML=c.models.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');$('model').value=store.get('ii_model_'+pv)||c.models[0][0];if(!$('model').value)$('model').value=c.models[0][0];
+  $('size').innerHTML=c.sizes.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');$('size').value=store.get('ii_size_'+pv)||c.defSize;if(!$('size').value)$('size').value=c.defSize}
+$('prov').value=store.get('ii_prov')||'openai';setProv();
+$('prov').onchange=setProv;
+$('key').oninput=()=>store.set(PROV[$('prov').value].key,$('key').value.trim());
+$('model').onchange=()=>store.set('ii_model_'+$('prov').value,$('model').value);
+$('size').onchange=()=>store.set('ii_size_'+$('prov').value,$('size').value);
 
 function loadImg(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();
   im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');
@@ -259,6 +267,25 @@ async function callGemini(parts){const key=$('key').value.trim();if(!key)throw n
   if(!img){const txt=ps.map(p=>p.text||'').join(' ').trim();throw new Error('Geen beeld ontvangen'+(d.candidates?.[0]?.finishReason?' ('+d.candidates[0].finishReason+')':'')+(txt?': '+txt.slice(0,300):'')+'. Probeer opnieuw of pas de omschrijving aan.')}
   const id=img.inlineData||img.inline_data;const mime=id.mimeType||id.mime_type||'image/png';return{mime,b64:id.data,url:`data:${mime};base64,${id.data}`}}
 
+function b64Blob(b64,mime){const bin=atob(b64);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime})}
+async function callOpenAI(parts){const key=$('key').value.trim();if(!key)throw new Error('Vul eerst je OpenAI API-sleutel in (stap 1).');
+  const imgs=[],labels=[];let main='',pending='';
+  for(const p of parts){if(p.text!==undefined){if(pending)main+=(main?'\n':'')+pending;pending=p.text}else{imgs.push(p.inline_data);labels.push(pending);pending=''}}
+  main=(main?main+'\n':'')+pending;
+  const prompt='The input images are provided in this order:\n'+labels.map((l,i)=>`#${i+1}: ${l}`).join('\n')+'\n\n'+main;
+  const r0=S.room.w/S.room.h;const size=r0>1.15?'1536x1024':r0<0.87?'1024x1536':'1024x1024';
+  const send=async(extra)=>{const fd=new FormData();fd.append('model',$('model').value);fd.append('prompt',prompt);fd.append('size',size);fd.append('quality',$('size').value);fd.append('n','1');
+    for(const[k,v]of Object.entries(extra))fd.append(k,v);
+    imgs.forEach((im,i)=>fd.append('image[]',b64Blob(im.data,im.mime_type),`image${i+1}.jpg`));
+    const ac=new AbortController();const t=setTimeout(()=>ac.abort(),300000);
+    try{return await fetch('https://api.openai.com/v1/images/edits',{method:'POST',signal:ac.signal,headers:{Authorization:'Bearer '+key},body:fd})}
+    catch(e){throw new Error(e.name==='AbortError'?'Time-out: OpenAI reageerde niet binnen 5 minuten.':'Geen verbinding met OpenAI: '+e.message)}finally{clearTimeout(t)}};
+  let r=await send({input_fidelity:'high'});let d=await r.json().catch(()=>({}));
+  if(!r.ok&&/input_fidelity/i.test(d.error?.message||'')){r=await send({});d=await r.json().catch(()=>({}))}
+  if(!r.ok){const m=d.error?.message||r.status;throw new Error('OpenAI: '+m+(/verif/i.test(m)?' — Verifieer je organisatie op platform.openai.com/settings/organization/general.':'')+(/billing|quota|credit/i.test(m)?' — Koop tegoed op platform.openai.com/settings/organization/billing.':''))}
+  const b=d.data?.[0]?.b64_json;if(!b)throw new Error('Geen beeld ontvangen van OpenAI. Probeer opnieuw.');
+  const mime='image/png';return{mime,b64:b,url:`data:${mime};base64,${b}`}}
+const callAPI=parts=>$('prov').value==='openai'?callOpenAI(parts):callGemini(parts);
 function busy(on){for(const b of ['go','again','fixGo'])$(b).disabled=on}
 
 async function generate(){if(!S.room)return status('Laad eerst een kamerfoto (stap 2).',true);
@@ -268,7 +295,7 @@ async function generate(){if(!S.room)return status('Laad eerst een kamerfoto (st
   const parts=[{text:'IMAGE 1 — ROOM PHOTO TO EDIT:'},part(S.room)];
   if(hasMarks())parts.push({text:'IMAGE 2 — PLACEMENT GUIDE (same room, numbered markers):'},part(markedRoom()));
   let n=2+(hasMarks()?1:0);S.prods.forEach((p,i)=>parts.push({text:`IMAGE ${n++} — REFERENCE FOR PRODUCT ${i+1}: ${p.name||'product'}`},part(p.img)));
-  parts.push({text:prompt});await run(parts,'Impressie wordt gemaakt… (meestal 20–60 seconden)')}
+  parts.push({text:prompt});await run(parts,'Impressie wordt gemaakt… (meestal 30–90 seconden)')}
 
 async function refine(){const fx=$('fix').value.trim();if(!fx)return status('Beschrijf eerst wat er anders moet.',true);const cur=S.versions[S.cur];if(!cur)return;
   const parts=[{text:'IMAGE 1 — CURRENT INTERIOR IMPRESSION TO EDIT:'},part(cur)];let n=2;
@@ -277,7 +304,7 @@ async function refine(){const fx=$('fix').value.trim();if(!fx)return status('Bes
   await run(parts,'Impressie wordt aangepast…')}
 
 async function run(parts,msg){busy(true);status(msg,false,true);const t0=Date.now();
-  try{const im=await callGemini(parts);S.versions.push(im);S.cur=S.versions.length-1;showResult();status('Klaar in '+Math.round((Date.now()-t0)/1000)+' s.')}
+  try{const im=await callAPI(parts);S.versions.push(im);S.cur=S.versions.length-1;showResult();status('Klaar in '+Math.round((Date.now()-t0)/1000)+' s.')}
   catch(e){status(e.message,true)}finally{busy(false)}}
 
 function showResult(){const v=S.versions[S.cur];$('resultWrap').hidden=false;$('after').src=v.url;$('beforeImg').src=S.room.url;
