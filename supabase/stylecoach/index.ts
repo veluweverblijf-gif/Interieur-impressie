@@ -71,11 +71,26 @@ async function viaGemini(key: string, model: string, quality: string, parts: Par
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return j({ error: "Alleen POST" }, 405);
+  const body = await req.json().catch(() => ({}));
+  if (body.action === "img") {
+    // Productfoto uit de collectie ophalen (alleen meubelzorg.nl/assets), ook zonder code: meubelzorg.nl stuurt geen CORS-kop mee.
+    const url = String(body.url || "");
+    if (!/^https:\/\/meubelzorg\.nl\/assets\/[\w\-./%()]+\.(png|jpe?g|webp)$/i.test(url)) return j({ error: "Ongeldige foto-link" }, 400);
+    const r = await fetch(url).catch(() => null);
+    if (!r || !r.ok) return j({ error: "Foto niet gevonden op meubelzorg.nl" }, 404);
+    const mime = (r.headers.get("content-type") || "").split(";")[0];
+    if (!mime.startsWith("image/")) return j({ error: "Geen afbeelding" }, 415);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (buf.length > 10_000_000) return j({ error: "Foto te groot" }, 413);
+    if (body.check) return j({ ok: true, mime, bytes: buf.length });
+    let s = "";
+    for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    return j({ mime, b64: btoa(s) });
+  }
   const code = (req.headers.get("x-stylecoach-code") || "").trim();
   if (!code) return j({ error: "Geen toegangscode" }, 401);
   const { data: u } = await sb.from("stylecoach_users").select("naam,admin,actief").eq("code", code).maybeSingle();
   if (!u || !u.actief) return j({ error: "Deze link is niet (meer) geldig. Vraag Nicolaas om een nieuwe." }, 401);
-  const body = await req.json().catch(() => ({}));
   const { data: c0 } = await sb.from("stylecoach_config").select("*").eq("id", 1).maybeSingle();
   const c = c0 || {};
   const prov = c.provider || "openai";
