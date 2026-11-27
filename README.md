@@ -1,4 +1,4 @@
-# Interieur impressie
+# Nicolaas De Ontwerper
 
 iPhone-webapp: kamerfoto + productfoto's → fotorealistische impressie via Google Gemini (Nano Banana Pro).
 
