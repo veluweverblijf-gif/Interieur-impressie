@@ -1,4 +1,4 @@
-# Nicolaas De Ontwerper
+# Comfora Stylecoach
 
 iPhone-webapp: kamerfoto + productfoto's → fotorealistische impressie via Google Gemini (Nano Banana Pro).
 

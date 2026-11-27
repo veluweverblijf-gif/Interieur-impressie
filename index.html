@@ -3,155 +3,238 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nicolaas De Ontwerper</title>
+<title>Comfora Stylecoach</title>
+<meta name="theme-color" content="#0B1018">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Nicolaas De Ontwerper">
-<meta name="theme-color" content="#faf7f2">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stylecoach">
+<link rel="manifest" href="manifest.json?v=3">
+<link rel="icon" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-/* VOICE: rustig, vakkundig showroom-gereedschap
-   IDEA: een stalenkaart / werkbon van de interieuradviseur
-   PICTURE: de kamerfoto zelf, groot, met genummerde plaatsmarkeringen; daarna de impressie met schuifvergelijking
-   COLOUR: warm wit, diep espresso, accent leerrood
-   TYPE: Fraunces koppen, Inter tekst
-   LAYOUT: links invoer (stappen), rechts de grote foto; onder 900px gestapeld */
-:root{color-scheme:light dark;--bg:light-dark(#faf7f2,#16120f);--card:light-dark(#fff,#211b17);--ink:light-dark(#231a14,#f2ebe3);--mute:light-dark(#76685c,#b3a597);--line:light-dark(#e6ddd2,#3a302a);--acc:#b3261e;--acc2:light-dark(#3b2a1f,#e9dccd)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Comfora Stylecoach — zelfde taal als de Salescoach:
+   inktblauwe ondergrond, warm ivoor als tekst, haarlijnen, serif voor koppen.
+   Kleur alleen waar ze iets betekent: rood voor plaatsmarkeringen, goud voor focus en accenten. */
+:root{
+  --bg:#0B1018;--surface:#111823;--raised:#171F2C;--sunk:#090D14;
+  --line:#222B38;--line2:#2E3846;
+  --fg:#F3EFE8;--fg2:#DDD8CE;--muted:#A9B0BB;--faint:#7C8490;
+  --accent:#B8323F;--gold:#B9A57C;--bad:#D0767A;--ok:#86B596;
+  --f-display:"Newsreader",Georgia,"Times New Roman",serif;
+  --f-body:"Hanken Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:6px;--r-lg:10px;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(28px,4vw,42px)}h2{font-size:20px;margin-bottom:10px}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
-header{padding:24px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
-header p{margin:0;color:var(--mute);max-width:60ch}
-main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;padding:16px max(4vw,16px) 48px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{order:-1;position:static}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
-input[type=text],input[type=password],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-textarea{min-height:70px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
-button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.primary{background:var(--acc);border-color:var(--acc);color:#fff;width:100%;font-size:17px}
-button:disabled{opacity:.5;cursor:wait}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row>*{flex:1}
-.small{font-size:13px;color:var(--mute);margin:6px 0 0}
-.drop{display:flex;align-items:center;justify-content:center;text-align:center;border:2px dashed var(--line);border-radius:12px;padding:16px;color:var(--mute);cursor:pointer;min-height:64px}
-.drop input{display:none}
-.prod{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;position:relative}
-.prod .head{display:flex;gap:10px;align-items:center}
-.prod .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:600}
-.prod .thumb{width:64px;height:64px;flex:none;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--line)}
-.prod .x{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;font-size:13px}
-.prod.marking{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px}
-.stage{position:sticky;top:12px}@media(max-width:900px){.stage{position:static}}
-.photo{position:relative;border-radius:14px;overflow:hidden;background:var(--acc2);min-height:280px;display:grid;place-items:center;color:var(--bg);user-select:none}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16.5px/1.55 var(--f-body);letter-spacing:.005em;padding-bottom:env(safe-area-inset-bottom,0px);
+  -webkit-font-smoothing:antialiased;overflow-x:clip;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+::selection{background:rgba(185,165,124,.28)}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+header{padding-top:env(safe-area-inset-top,0px);background:rgba(11,16,24,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-block:14px}
+.logo{font:600 14px/1 var(--f-body);letter-spacing:.32em;text-transform:uppercase}
+.sub{font:400 17px/1 var(--f-display);color:var(--muted);margin-top:5px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.by{font:italic 400 13px/1 var(--f-display);color:var(--gold);letter-spacing:.01em}
+.mark-c{width:34px;height:34px;flex:none;border-radius:8px;background:#0E1A2B;border:1px solid var(--line2);display:grid;place-items:center;font:700 19px/1 var(--f-body);color:#F3EFE8;position:relative}
+.mark-c::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#E5262E;right:7px;bottom:9px}
+
+main{padding-block:28px 40px;display:flex;flex-direction:column;gap:22px}
+.intro{display:flex;flex-direction:column;gap:10px}
+h1{font:400 clamp(31px,6.6vw,42px)/1.08 var(--f-display);margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1 i{color:var(--gold);font-weight:300}
+h2{font:600 12px/1.2 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
+.note{color:var(--muted);font-size:15.5px;margin:0}
+a{color:var(--fg);text-decoration-color:var(--line2);text-underline-offset:3px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;display:flex;flex-direction:column;gap:16px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.card-h .note{font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+button,.btn{font:600 15.5px/1 var(--f-body);letter-spacing:.02em;border:1px solid transparent;border-radius:var(--r);padding:13px 20px;min-height:44px;cursor:pointer;background:var(--fg);color:var(--bg);touch-action:manipulation;transition:background .15s,border-color .15s,color .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:hover{background:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible,label.ghost:focus-within{outline:1px solid var(--gold);outline-offset:3px}
+.ghost{background:transparent;color:var(--fg);border:1px solid var(--line2)}
+.ghost:hover{background:var(--raised);border-color:var(--muted)}
+.small{padding:10px 14px;font-size:14px;letter-spacing:.03em}
+.big{width:100%;min-height:56px;font-size:17px}
+label.ghost{cursor:pointer}
+label.ghost input{position:absolute;width:1px;height:1px;opacity:0}
+
+.field{display:flex;flex-direction:column;gap:7px}
+.field>span,label.lbl{font:600 11.5px/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+input,select,textarea{font:400 17px/1.45 var(--f-body);color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;width:100%;transition:border-color .15s}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+textarea{resize:vertical;min-height:96px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px}
+.grid-q{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:14px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+details.card{gap:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";font:300 24px/1 var(--f-display);color:var(--gold)}
+details.card[open] summary::after{content:"–"}
+details.card[open]>.inner{margin-top:18px}
+.sumval{font:400 16px/1.2 var(--f-display);color:var(--fg2);margin-left:auto;text-align:right}
+.inner{display:flex;flex-direction:column;gap:16px}
+.small-note{font-size:14px;color:var(--muted);margin:0}
+details.sub2{border-top:1px solid var(--line);padding-top:12px}
+details.sub2 summary{cursor:pointer;color:var(--gold);font-weight:500;font-size:14.5px;letter-spacing:.04em;list-style:none;min-height:32px;display:flex;align-items:center}
+details.sub2 summary::-webkit-details-marker{display:none}
+details.sub2 summary::before{content:"+ ";white-space:pre}
+details.sub2[open] summary::before{content:"– "}
+#prompt{min-height:240px;font-size:14px;line-height:1.5}
+
+/* kamerfoto */
+.photo{position:relative;border-radius:var(--r-lg);overflow:hidden;background:var(--sunk);border:1px dashed var(--line2);aspect-ratio:4/3;display:grid;place-items:center;cursor:pointer;user-select:none;-webkit-user-select:none}
+.photo.has{aspect-ratio:auto;border:1px solid var(--line);cursor:default}
+.photo.has.marking{cursor:crosshair;border-color:var(--accent)}
 .photo img{display:block;width:100%;height:auto}
-.photo.marking{cursor:crosshair}
-.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--acc);color:#fff;border:2px solid #fff;display:grid;place-items:center;font-weight:600;font-size:14px;box-shadow:0 2px 6px #0006;cursor:pointer}
-.hint{background:var(--acc);color:#fff;padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:14px}
-.cmp{position:relative;border-radius:14px;overflow:hidden;background:#000;touch-action:none}
-.cmp img{display:block;width:100%;height:auto}
-.cmp .before{position:absolute;inset:0;overflow:hidden;border-right:2px solid #fff}
-.cmp .before img{height:100%;width:auto;max-width:none;object-fit:cover}
-.cmp input{position:absolute;inset:auto 0 10px;width:90%;margin:0 5%}
-.tag{position:absolute;top:10px;padding:3px 8px;border-radius:6px;background:#000a;color:#fff;font-size:12px}
-.versions{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
-.versions img{height:64px;border-radius:8px;cursor:pointer;border:2px solid transparent;flex:none}
-.versions img.on{border-color:var(--acc)}
-.status{margin:10px 0;font-size:14px;color:var(--mute);min-height:1.5em}
-.status.err{color:var(--acc);font-weight:600}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r 1s linear infinite;vertical-align:-2px;margin-right:6px}
-@keyframes r{to{transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce){.spin{animation:none}}
-details summary{cursor:pointer;font-weight:600;min-height:32px}
-a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.empty{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px;color:var(--muted)}
+.empty svg{width:88px;height:auto;stroke:var(--gold);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.empty b{font:400 22px/1.2 var(--f-display);color:var(--fg)}
+.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--accent);color:#fff;border:2px solid #fff;display:grid;place-items:center;font:600 14px/1 var(--f-body);box-shadow:0 2px 8px #0008;cursor:pointer}
+.hint{border:1px solid rgba(184,50,63,.55);background:rgba(184,50,63,.12);color:var(--fg);padding:10px 14px;border-radius:var(--r);font-size:15px}
+.hint[hidden]{display:none}
+
+/* producten */
+#prods{display:flex;flex-direction:column;gap:14px}
+#prods:empty{display:none}
+.prod{background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:14px}
+.prod.marking{border-color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)}
+.prod-top{display:flex;gap:14px;align-items:center}
+.thumb{width:72px;height:72px;flex:none;border-radius:var(--r);object-fit:contain;background:#fff}
+.prod-id{display:flex;align-items:center;gap:10px;flex:1}
+.num{width:26px;height:26px;flex:none;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:600 13px/1 var(--f-body)}
+.prod-k{font:400 20px/1.2 var(--f-display)}
+.x{background:transparent;color:var(--muted);border:0;padding:8px 4px;font-weight:500;font-size:14px;letter-spacing:.02em}
+.x:hover{background:transparent;color:var(--bad)}
+.mark[aria-pressed=true]{border-color:var(--accent);background:rgba(184,50,63,.14)}
+.add{width:100%;border-style:dashed;min-height:52px}
+
+/* status */
+.status{font-size:15px;color:var(--muted);min-height:1.4em;margin:0;display:flex;gap:10px;align-items:center}
+.status.err{color:var(--bad)}
+.spin{width:14px;height:14px;border:1px solid var(--line2);border-top-color:var(--fg);border-radius:50%;flex:none}
+@media(prefers-reduced-motion:no-preference){.spin{animation:r .9s linear infinite}}@keyframes r{to{transform:rotate(360deg)}}
+
+/* resultaat */
+.cmp{position:relative;border-radius:var(--r-lg);overflow:hidden;background:#000;border:1px solid var(--line)}
+.cmp>img{display:block;width:100%;height:auto}
+.cmp .before{position:absolute;inset:0;overflow:hidden;border-right:1px solid var(--fg)}
+.cmp .before img{height:100%;max-width:none;object-fit:cover;display:block}
+.tag{position:absolute;top:10px;padding:5px 9px;border-radius:99px;background:rgba(9,13,20,.72);color:var(--fg);font:500 12.5px/1 var(--f-body);letter-spacing:.06em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.range{display:flex;flex-direction:column;gap:6px}
+.range input{padding:0;background:transparent;border:0;accent-color:var(--gold);height:32px}
+.range .lr{display:flex;justify-content:space-between;font-size:13px;color:var(--faint)}
+#versions{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+#versions[hidden]{display:none}
+#versions button{padding:0;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:relative;min-height:0;aspect-ratio:4/3}
+#versions img{width:100%;height:100%;object-fit:cover;display:block}
+#versions span{position:absolute;left:4px;bottom:4px;background:rgba(9,13,20,.8);color:var(--fg);font-size:12px;padding:2px 6px;border-radius:4px}
+#versions button[aria-current=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.acts>*{width:100%}
+.acts [hidden]{display:none}
+
+footer{padding:8px 0 32px;color:var(--faint);font-size:13px;text-align:center}
+footer i{font-family:var(--f-display);color:var(--gold);font-size:14px}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>Nicolaas De Ontwerper</h1>
-  <p>Kamerfoto + productfoto's → fotorealistische impressie voor de klant.</p>
-  <p class="small" id="a2hs" hidden>Tip: tik in Safari op Deel → <b>Zet op beginscherm</b> om dit als app te gebruiken.</p></div>
+  <div class="wrap">
+    <div class="row" style="gap:12px;flex-wrap:nowrap">
+      <span class="mark-c" aria-hidden="true">s</span>
+      <div><div class="logo">Comfora</div><div class="sub">Stylecoach <span class="by">by Nicolaas</span></div></div>
+    </div>
+  </div>
 </header>
 
-<main>
-<section>
-  <div class="card">
-    <h2>1. Instellingen</h2>
-    <label for="prov">Beelddienst</label>
-    <select id="prov">
-      <option value="openai">OpenAI (ChatGPT)</option>
-      <option value="gemini">Google Gemini (Nano Banana)</option>
-    </select>
-    <label for="key" id="keyLbl">API-sleutel</label>
-    <input id="key" type="password" autocomplete="off">
-    <p class="small" id="keyHelp"></p>
-    <div class="row">
-      <div><label for="model">Model</label><select id="model"></select></div>
-      <div style="flex:0 0 110px"><label for="size">Kwaliteit</label><select id="size"></select></div>
+<main class="wrap">
+  <section class="intro">
+    <h1>Laat de klant zien hoe het <i>wordt</i>.</h1>
+    <p class="note">Kamerfoto, productfoto's en een paar woorden. De stylecoach maakt er een fotorealistische impressie van.</p>
+    <p class="small-note" id="a2hs" hidden>Tip: tik in Safari op Deel → <b>Zet op beginscherm</b> om dit als app te gebruiken.</p>
+  </section>
+
+  <details class="card" id="instel">
+    <summary><h2>Instellingen</h2><span class="sumval" id="instelSum"></span></summary>
+    <div class="inner">
+      <label class="field"><span>Beelddienst</span>
+        <select id="prov"><option value="openai">OpenAI (ChatGPT)</option><option value="gemini">Google Gemini (Nano Banana)</option></select></label>
+      <label class="field"><span id="keyLbl">API-sleutel</span><input id="key" type="password" autocomplete="off"></label>
+      <p class="small-note" id="keyHelp"></p>
+      <div class="grid2">
+        <label class="field"><span>Model</span><select id="model"></select></label>
+        <label class="field"><span>Kwaliteit</span><select id="size"></select></label>
+      </div>
     </div>
-  </div>
+  </details>
 
-  <div class="card">
-    <h2>2. Kamerfoto</h2>
-    <label class="drop" id="roomDrop"><input type="file" id="roomFile" accept="image/*"><span id="roomLbl">Tik of sleep de foto van de kamer hierheen</span></label>
-  </div>
+  <section class="card">
+    <div class="card-h"><h2>Kamerfoto</h2><label class="ghost small btn" id="roomDrop" hidden><input type="file" id="roomFile" accept="image/*"><span id="roomLbl">Kamerfoto kiezen</span></label></div>
+    <div id="markHint" class="hint" hidden></div>
+    <div class="photo" id="photo" role="button" tabindex="0" aria-label="Kamerfoto kiezen">
+      <div class="empty">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M20 48V30a8 8 0 0 1 8-8h64a8 8 0 0 1 8 8v18"/><path d="M12 48a6 6 0 0 1 12 0v6h72v-6a6 6 0 0 1 12 0v14H12z"/><path d="M24 62v8M96 62v8M30 40h60"/><path d="M4 76h112" stroke-dasharray="2 5"/></svg>
+        <b>Kies de foto van de kamer</b>
+        <span>Tik hier om een foto te maken of uit je fotobibliotheek te kiezen.</span>
+      </div>
+    </div>
+  </section>
 
-  <div class="card">
-    <h2>3. Nieuwe meubels</h2>
-    <p class="small" style="margin-top:0">Voeg per product een foto toe, geef bekleding en details op, en tik op <b>Markeer plek</b> om op de kamerfoto aan te wijzen waar het komt.</p>
+  <section class="card">
+    <div class="card-h"><h2>Nieuwe meubels</h2><span class="note">Per product een foto</span></div>
     <div id="prods"></div>
-    <label class="drop" style="margin-top:12px"><input type="file" id="prodFile" accept="image/*" multiple><span>+ Productfoto toevoegen</span></label>
-  </div>
+    <label class="ghost btn add"><input type="file" id="prodFile" accept="image/*" multiple>+ Productfoto toevoegen</label>
+  </section>
 
-  <div class="card">
-    <h2>4. Overige wijzigingen</h2>
-    <textarea id="extra" placeholder="Bijv. Verplaats de rode draaistoel naar de plek waar nu de zwarte relaxfauteuil rechts staat. Haal de zwarte vaste stoel linksvoor weg."></textarea>
-    <details style="margin-top:12px"><summary>Prompt bekijken of aanpassen</summary>
-      <textarea id="prompt" style="min-height:220px;font-size:13px"></textarea>
-      <div class="row" style="margin-top:8px"><button id="resetPrompt" type="button">Automatische prompt herstellen</button></div>
-      <p class="small" id="promptState">Automatisch opgebouwd uit je invoer.</p>
+  <section class="card">
+    <h2>Overige wijzigingen</h2>
+    <textarea id="extra" placeholder="Bijv. verplaats de rode draaistoel naar de plek waar nu de zwarte relaxfauteuil rechts staat."></textarea>
+    <details class="sub2"><summary>Opdracht aan het beeldmodel bekijken</summary>
+      <div class="inner" style="margin-top:12px">
+        <textarea id="prompt"></textarea>
+        <div class="row"><button id="resetPrompt" type="button" class="ghost small">Automatisch opbouwen</button><span class="small-note" id="promptState">Automatisch opgebouwd uit je invoer.</span></div>
+      </div>
     </details>
-  </div>
+  </section>
 
-  <button class="primary" id="go" type="button">Maak impressie</button>
-  <div class="status" id="status"></div>
-</section>
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <button class="big" id="go" type="button">Maak impressie</button>
+    <p class="status" id="status" role="status"></p>
+  </section>
 
-<section class="stage">
-  <div id="markHint" class="hint" hidden></div>
-  <div class="photo" id="photo"><span style="padding:40px;text-align:center">Kamerfoto verschijnt hier</span></div>
-
-  <div id="resultWrap" hidden style="margin-top:20px">
-    <h2>Impressie</h2>
+  <section class="card" id="resultWrap" hidden>
+    <div class="card-h"><h2>Impressie</h2><span class="note">Schuif om te vergelijken</span></div>
     <div class="cmp" id="cmp">
       <img id="after" alt="Impressie">
-      <div class="before" id="before"><img id="beforeImg" alt="Origineel"></div>
-      <span class="tag" style="left:10px">Nu</span><span class="tag" style="right:10px">Impressie</span>
-      <input type="range" id="slider" min="0" max="100" value="0" aria-label="Vergelijk origineel en impressie">
+      <div class="before" id="before"><img id="beforeImg" alt="Huidige situatie"></div>
+      <span class="tag" style="left:10px">Nu</span><span class="tag" style="right:10px">Straks</span>
     </div>
-    <div class="versions" id="versions"></div>
-    <div class="row">
-      <button id="share" type="button" hidden>Bewaar / deel</button>
-      <a class="btn" id="dl" download="impressie.png">Downloaden</a>
-      <button id="again" type="button">Nog een variant</button>
+    <div class="range"><input type="range" id="slider" min="0" max="100" value="0" aria-label="Vergelijk huidige situatie en impressie"><div class="lr"><span>Nu</span><span>Straks</span></div></div>
+    <div id="versions" hidden></div>
+    <div class="acts">
+      <button id="share" type="button" hidden>Bewaar of deel</button>
+      <a class="btn ghost" id="dl" download="comfora-impressie.png">Downloaden</a>
+      <button id="again" type="button" class="ghost">Nieuwe variant</button>
     </div>
-    <div class="card" style="margin-top:14px">
+    <div class="inner" style="border-top:1px solid var(--line);padding-top:16px">
       <h2>Bijsturen</h2>
-      <textarea id="fix" placeholder="Bijv. Maak de bank iets lager, en de armleuningen meer glanzend rvs. Laat de rest precies zo."></textarea>
-      <button id="fixGo" type="button" style="margin-top:8px;width:100%">Pas impressie aan</button>
+      <textarea id="fix" placeholder="Bijv. maak de bank iets lager en de armleuningen meer glanzend rvs. Laat de rest precies zo."></textarea>
+      <button id="fixGo" type="button" class="ghost">Pas impressie aan</button>
     </div>
-  </div>
-</section>
+  </section>
 </main>
+<footer class="wrap">Comfora Stylecoach · <i>by Nicolaas</i></footer>
 
 <script>
 {
@@ -171,6 +254,8 @@ function setProv(){const pv=$('prov').value,c=PROV[pv];store.set('ii_prov',pv);
   $('model').innerHTML=c.models.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');$('model').value=store.get('ii_model_'+pv)||c.models[0][0];if(!$('model').value)$('model').value=c.models[0][0];
   $('size').innerHTML=c.sizes.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');$('size').value=store.get('ii_size_'+pv)||c.defSize;if(!$('size').value)$('size').value=c.defSize}
 $('prov').value=store.get('ii_prov')||'openai';setProv();
+$('instel').open=!$('key').value;
+const provName=()=>$('prov').selectedOptions[0].textContent.split(' (')[0];const sumUpd=()=>{$('instelSum').textContent=provName()+($('key').value?'':' · sleutel ontbreekt')};sumUpd();$('prov').addEventListener('change',sumUpd);$('key').addEventListener('input',sumUpd);
 $('prov').onchange=setProv;
 $('key').oninput=()=>store.set(PROV[$('prov').value].key,$('key').value.trim());
 $('model').onchange=()=>store.set('ii_model_'+$('prov').value,$('model').value);
@@ -186,14 +271,14 @@ function loadImg(file,max){return new Promise((res,rej)=>{const u=URL.createObje
 function closestRatio(w,h){const r=Math.log(w/h);let best='4:3',d=9;for(const q of RATIOS){const[a,b]=q.split(':').map(Number);const e=Math.abs(Math.log(a/b)-r);if(e<d){d=e;best=q}}return best}
 
 /* Kamerfoto */
-async function setRoom(f){if(!f)return;S.room=await loadImg(f,2048);$('roomLbl').textContent='Kamerfoto geladen — tik om te vervangen';S.prods.forEach(p=>p.markers=[]);renderPhoto();refresh()}
+async function setRoom(f){if(!f)return;S.room=await loadImg(f,2048);$('roomLbl').textContent='Andere kamerfoto';$('roomDrop').hidden=false;S.prods.forEach(p=>p.markers=[]);renderPhoto();refresh()}
 $('roomFile').onchange=e=>setRoom(e.target.files[0]);
 for(const el of [$('roomDrop')]){el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();setRoom(e.dataTransfer.files[0])}}
 
 function renderPhoto(){const ph=$('photo');if(!S.room){return}
-  ph.innerHTML='<img alt="Kamerfoto" src="'+S.room.url+'">'+S.prods.flatMap((p,i)=>p.markers.map((m,j)=>'<div class="mk" data-p="'+p.id+'" data-m="'+j+'" style="left:'+(m.x*100)+'%;top:'+(m.y*100)+'%" title="Tik om te verwijderen">'+(i+1)+'</div>')).join('');
+  ph.classList.add('has');ph.innerHTML='<img alt="Kamerfoto" src="'+S.room.url+'">'+S.prods.flatMap((p,i)=>p.markers.map((m,j)=>'<div class="mk" data-p="'+p.id+'" data-m="'+j+'" style="left:'+(m.x*100)+'%;top:'+(m.y*100)+'%" title="Tik om te verwijderen">'+(i+1)+'</div>')).join('');
   ph.classList.toggle('marking',!!S.marking)}
-$('photo').onclick=e=>{if(!S.room)return;const mk=e.target.closest('.mk');
+$('photo').onclick=e=>{if(!S.room){$('roomFile').click();return}const mk=e.target.closest('.mk');
   if(mk){const p=S.prods.find(q=>q.id==mk.dataset.p);p.markers.splice(+mk.dataset.m,1);renderPhoto();refresh();return}
   if(!S.marking)return;const p=S.prods.find(q=>q.id===S.marking);if(!p)return;const r=$('photo').getBoundingClientRect();
   p.markers.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});
@@ -202,22 +287,22 @@ $('photo').onclick=e=>{if(!S.room)return;const mk=e.target.closest('.mk');
 /* Producten */
 async function addProds(files){for(const f of files){const img=await loadImg(f,1280);S.prods.push({id:S.nextId++,img,name:'',material:'',details:'',qty:1,place:'',markers:[]})}renderProds();refresh()}
 $('prodFile').onchange=e=>{addProds([...e.target.files]);e.target.value=''};
-function renderProds(){$('prods').innerHTML=S.prods.map((p,i)=>`<div class="prod${S.marking===p.id?' marking':''}" data-id="${p.id}">
-  <button class="x" type="button" data-act="del">Verwijder</button>
-  <div class="head"><span class="num">${i+1}</span><img class="thumb" src="${p.img.url}" alt=""><div style="flex:1">
-  <label style="margin-top:0">Product</label><input type="text" data-f="name" value="${esc(p.name)}" placeholder="Bijv. 2,5-zits bank"></div></div>
-  <div class="grid2"><div><label>Bekleding / kleur</label><input type="text" data-f="material" value="${esc(p.material)}" placeholder="Bijv. zwart leer"></div>
-  <div><label>Aantal</label><input type="number" min="1" max="6" data-f="qty" value="${p.qty}"></div></div>
-  <label>Details</label><input type="text" data-f="details" value="${esc(p.details)}" placeholder="Bijv. rvs armleuningen en rvs stervoet">
-  <label>Plaats</label><input type="text" data-f="place" value="${esc(p.place)}" placeholder="Bijv. op de plek van de huidige zwarte bank">
-  <div class="row" style="margin-top:10px"><button type="button" data-act="mark">${S.marking===p.id?'Tik op de foto…':'Markeer plek'} (${p.markers.length})</button>${p.markers.length?'<button type="button" data-act="clear">Wis markeringen</button>':''}</div>
-  </div>`).join('');
+function renderProds(){$('prods').innerHTML=S.prods.map((p,i)=>`<article class="prod${S.marking===p.id?' marking':''}" data-id="${p.id}">
+  <div class="prod-top"><img class="thumb" src="${p.img.url}" alt=""><div class="prod-id"><span class="num">${i+1}</span><span class="prod-k">Product</span></div>
+  <button class="x" type="button" data-act="del" aria-label="Verwijder product ${i+1}">Verwijder</button></div>
+  <label class="field"><span>Product</span><input type="text" data-f="name" value="${esc(p.name)}" placeholder="Bijv. 2,5-zits bank"></label>
+  <div class="grid-q"><label class="field"><span>Bekleding en kleur</span><input type="text" data-f="material" value="${esc(p.material)}" placeholder="Bijv. zwart leer"></label>
+  <label class="field"><span>Aantal</span><input type="number" min="1" max="6" inputmode="numeric" data-f="qty" value="${p.qty}"></label></div>
+  <label class="field"><span>Details</span><input type="text" data-f="details" value="${esc(p.details)}" placeholder="Bijv. rvs armleuningen en rvs stervoet"></label>
+  <label class="field"><span>Plaats in de kamer</span><input type="text" data-f="place" value="${esc(p.place)}" placeholder="Bijv. op de plek van de zwarte bank"></label>
+  <div class="row"><button type="button" class="ghost small mark" data-act="mark" aria-pressed="${S.marking===p.id}">${S.marking===p.id?'Tik op de foto…':'Wijs plek aan op foto'}${p.markers.length?' · '+p.markers.length:''}</button>${p.markers.length?'<button type="button" class="ghost small" data-act="clear">Wis</button>':''}</div>
+  </article>`).join('');
   const h=$('markHint');const p=S.prods.find(q=>q.id===S.marking);h.hidden=!p;if(p)h.textContent='Tik op de kamerfoto waar product '+(S.prods.indexOf(p)+1)+' moet komen'+(p.qty>1?' ('+p.qty+'×)':'')}
 $('prods').oninput=e=>{const f=e.target.dataset.f;if(!f)return;const p=S.prods.find(q=>q.id==e.target.closest('.prod').dataset.id);p[f]=f==='qty'?Math.max(1,parseInt(e.target.value)||1):e.target.value;refresh()};
-$('prods').onclick=e=>{const a=e.target.dataset.act;if(!a)return;const id=+e.target.closest('.prod').dataset.id;const p=S.prods.find(q=>q.id===id);
+$('prods').onclick=e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;const id=+e.target.closest('.prod').dataset.id;const p=S.prods.find(q=>q.id===id);
   if(a==='del'){S.prods=S.prods.filter(q=>q.id!==id);if(S.marking===id)S.marking=null}
   if(a==='mark'){if(!S.room){status('Laad eerst een kamerfoto.',true);return}S.marking=S.marking===id?null:id;if(S.marking)p.markers=[];
-    if(S.marking&&matchMedia('(max-width:900px)').matches)$('photo').scrollIntoView({behavior:'smooth'})}
+    if(S.marking&&matchMedia('(max-width:900px)').matches)$('photo').scrollIntoView({behavior:'smooth',block:'center'})}
   if(a==='clear')p.markers=[];
   renderProds();renderPhoto();refresh()};
 $('extra').oninput=refresh;
@@ -308,17 +393,18 @@ async function run(parts,msg){busy(true);status(msg,false,true);const t0=Date.no
   catch(e){status(e.message,true)}finally{busy(false)}}
 
 function showResult(){const v=S.versions[S.cur];$('resultWrap').hidden=false;$('after').src=v.url;$('beforeImg').src=S.room.url;
-  $('dl').href=v.url;$('dl').download='impressie-'+(S.cur+1)+(v.mime.includes('jpeg')?'.jpg':'.png');
-  $('versions').innerHTML=S.versions.map((x,i)=>`<img src="${x.url}" data-i="${i}" class="${i===S.cur?'on':''}" alt="Versie ${i+1}">`).join('');
+  $('dl').href=v.url;$('dl').download='comfora-impressie-'+(S.cur+1)+(v.mime.includes('jpeg')?'.jpg':'.png');
+  $('versions').innerHTML=S.versions.map((x,i)=>`<button type="button" data-i="${i}" aria-current="${i===S.cur}" aria-label="Versie ${i+1}"><img src="${x.url}" alt=""><span>${i+1}</span></button>`).join('');$('versions').hidden=S.versions.length<2;
   $('slider').value=0;slide();$('resultWrap').scrollIntoView({behavior:'smooth',block:'start'})}
 function slide(){const v=$('slider').value;$('before').style.width=v+'%';$('beforeImg').style.width=$('cmp').clientWidth+'px'}
 $('slider').oninput=slide;const ro=new ResizeObserver(slide);ro.observe($('cmp'));
-$('versions').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;S.cur=+i;showResult()};
+$('versions').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;S.cur=+i;showResult()};
 function curFile(){const v=S.versions[S.cur];const bin=atob(v.b64);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
-  return new File([a],'impressie-'+(S.cur+1)+(v.mime.includes('jpeg')?'.jpg':'.png'),{type:v.mime})}
+  return new File([a],'comfora-impressie-'+(S.cur+1)+(v.mime.includes('jpeg')?'.jpg':'.png'),{type:v.mime})}
 try{$('share').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.png',{type:'image/png'})]}))}catch(e){}
-$('share').onclick=async()=>{try{await navigator.share({files:[curFile()],title:"Nicolaas De Ontwerper"})}catch(e){if(e.name!=='AbortError')status('Delen lukte niet: '+e.message,true)}};
+$('share').onclick=async()=>{try{await navigator.share({files:[curFile()],title:'Comfora Stylecoach'})}catch(e){if(e.name!=='AbortError')status('Delen lukte niet: '+e.message,true)}};
 $('a2hs').hidden=!(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
+$('photo').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!S.room){e.preventDefault();$('roomFile').click()}};
 $('go').onclick=generate;$('again').onclick=generate;$('fixGo').onclick=refine;
 refresh();
 }
