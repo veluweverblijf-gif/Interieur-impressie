@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Interieur Impressie</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Impressie">
+<meta name="theme-color" content="#faf7f2">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustig, vakkundig showroom-gereedschap
+   IDEA: een stalenkaart / werkbon van de interieuradviseur
+   PICTURE: de kamerfoto zelf, groot, met genummerde plaatsmarkeringen; daarna de impressie met schuifvergelijking
+   COLOUR: warm wit, diep espresso, accent leerrood
+   TYPE: Fraunces koppen, Inter tekst
+   LAYOUT: links invoer (stappen), rechts de grote foto; onder 900px gestapeld */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f2,#16120f);--card:light-dark(#fff,#211b17);--ink:light-dark(#231a14,#f2ebe3);--mute:light-dark(#76685c,#b3a597);--line:light-dark(#e6ddd2,#3a302a);--acc:#b3261e;--acc2:light-dark(#3b2a1f,#e9dccd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:20px;margin-bottom:10px}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+header{padding:24px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header p{margin:0;color:var(--mute);max-width:60ch}
+main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;padding:16px max(4vw,16px) 48px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{order:-1;position:static}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;width:100%;font-size:17px}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.small{font-size:13px;color:var(--mute);margin:6px 0 0}
+.drop{display:flex;align-items:center;justify-content:center;text-align:center;border:2px dashed var(--line);border-radius:12px;padding:16px;color:var(--mute);cursor:pointer;min-height:64px}
+.drop input{display:none}
+.prod{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;position:relative}
+.prod .head{display:flex;gap:10px;align-items:center}
+.prod .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:600}
+.prod .thumb{width:64px;height:64px;flex:none;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.prod .x{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;font-size:13px}
+.prod.marking{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px}
+.stage{position:sticky;top:12px}@media(max-width:900px){.stage{position:static}}
+.photo{position:relative;border-radius:14px;overflow:hidden;background:var(--acc2);min-height:280px;display:grid;place-items:center;color:var(--bg);user-select:none}
+.photo img{display:block;width:100%;height:auto}
+.photo.marking{cursor:crosshair}
+.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--acc);color:#fff;border:2px solid #fff;display:grid;place-items:center;font-weight:600;font-size:14px;box-shadow:0 2px 6px #0006;cursor:pointer}
+.hint{background:var(--acc);color:#fff;padding:8px 12px;border-radius:10px;margin-bottom:8px;font-size:14px}
+.cmp{position:relative;border-radius:14px;overflow:hidden;background:#000;touch-action:none}
+.cmp img{display:block;width:100%;height:auto}
+.cmp .before{position:absolute;inset:0;overflow:hidden;border-right:2px solid #fff}
+.cmp .before img{height:100%;width:auto;max-width:none;object-fit:cover}
+.cmp input{position:absolute;inset:auto 0 10px;width:90%;margin:0 5%}
+.tag{position:absolute;top:10px;padding:3px 8px;border-radius:6px;background:#000a;color:#fff;font-size:12px}
+.versions{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.versions img{height:64px;border-radius:8px;cursor:pointer;border:2px solid transparent;flex:none}
+.versions img.on{border-color:var(--acc)}
+.status{margin:10px 0;font-size:14px;color:var(--mute);min-height:1.5em}
+.status.err{color:var(--acc);font-weight:600}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Interieur impressie</h1>
+  <p>Kamerfoto + productfoto's → fotorealistische impressie voor de klant.</p>
+  <p class="small" id="a2hs" hidden>Tip: tik in Safari op Deel → <b>Zet op beginscherm</b> om dit als app te gebruiken.</p></div>
+</header>
+
+<main>
+<section>
+  <div class="card">
+    <h2>1. Instellingen</h2>
+    <label for="key">Google Gemini API-sleutel</label>
+    <input id="key" type="password" autocomplete="off" placeholder="AIza…">
+    <p class="small">Wordt alleen in deze browser bewaard. Aan te maken op <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (betaald account nodig voor beeldmodellen).</p>
+    <div class="row">
+      <div><label for="model">Model</label>
+        <select id="model">
+          <option value="gemini-3-pro-image">Nano Banana Pro (beste kwaliteit)</option>
+          <option value="gemini-3.1-flash-image">Nano Banana 2 (sneller, goedkoper)</option>
+        </select></div>
+      <div style="flex:0 0 110px"><label for="size">Resolutie</label>
+        <select id="size"><option>1K</option><option selected>2K</option><option>4K</option></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Kamerfoto</h2>
+    <label class="drop" id="roomDrop"><input type="file" id="roomFile" accept="image/*"><span id="roomLbl">Tik of sleep de foto van de kamer hierheen</span></label>
+  </div>
+
+  <div class="card">
+    <h2>3. Nieuwe meubels</h2>
+    <p class="small" style="margin-top:0">Voeg per product een foto toe, geef bekleding en details op, en tik op <b>Markeer plek</b> om op de kamerfoto aan te wijzen waar het komt.</p>
+    <div id="prods"></div>
+    <label class="drop" style="margin-top:12px"><input type="file" id="prodFile" accept="image/*" multiple><span>+ Productfoto toevoegen</span></label>
+  </div>
+
+  <div class="card">
+    <h2>4. Overige wijzigingen</h2>
+    <textarea id="extra" placeholder="Bijv. Verplaats de rode draaistoel naar de plek waar nu de zwarte relaxfauteuil rechts staat. Haal de zwarte vaste stoel linksvoor weg."></textarea>
+    <details style="margin-top:12px"><summary>Prompt bekijken of aanpassen</summary>
+      <textarea id="prompt" style="min-height:220px;font-size:13px"></textarea>
+      <div class="row" style="margin-top:8px"><button id="resetPrompt" type="button">Automatische prompt herstellen</button></div>
+      <p class="small" id="promptState">Automatisch opgebouwd uit je invoer.</p>
+    </details>
+  </div>
+
+  <button class="primary" id="go" type="button">Maak impressie</button>
+  <div class="status" id="status"></div>
+</section>
+
+<section class="stage">
+  <div id="markHint" class="hint" hidden></div>
+  <div class="photo" id="photo"><span style="padding:40px;text-align:center">Kamerfoto verschijnt hier</span></div>
+
+  <div id="resultWrap" hidden style="margin-top:20px">
+    <h2>Impressie</h2>
+    <div class="cmp" id="cmp">
+      <img id="after" alt="Impressie">
+      <div class="before" id="before"><img id="beforeImg" alt="Origineel"></div>
+      <span class="tag" style="left:10px">Nu</span><span class="tag" style="right:10px">Impressie</span>
+      <input type="range" id="slider" min="0" max="100" value="0" aria-label="Vergelijk origineel en impressie">
+    </div>
+    <div class="versions" id="versions"></div>
+    <div class="row">
+      <button id="share" type="button" hidden>Bewaar / deel</button>
+      <a class="btn" id="dl" download="impressie.png">Downloaden</a>
+      <button id="again" type="button">Nog een variant</button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Bijsturen</h2>
+      <textarea id="fix" placeholder="Bijv. Maak de bank iets lager, en de armleuningen meer glanzend rvs. Laat de rest precies zo."></textarea>
+      <button id="fixGo" type="button" style="margin-top:8px;width:100%">Pas impressie aan</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const S={room:null,prods:[],marking:null,versions:[],cur:-1,promptDirty:false,nextId:1};
+const RATIOS=['1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+$('key').value=store.get('ii_key')||'';
+$('model').value=store.get('ii_model')||'gemini-3-pro-image';
+$('size').value=store.get('ii_size')||'2K';
+$('key').oninput=()=>store.set('ii_key',$('key').value.trim());
+$('model').onchange=()=>store.set('ii_model',$('model').value);
+$('size').onchange=()=>store.set('ii_size',$('size').value);
+
+function loadImg(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();
+  im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');
+    c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const url=c.toDataURL('image/jpeg',.92);
+    res({url,b64:url.split(',')[1],mime:'image/jpeg',w:c.width,h:c.height,el:c})};
+  im.onerror=()=>rej(new Error('Kon afbeelding niet lezen'));im.src=u})}
+
+function closestRatio(w,h){const r=Math.log(w/h);let best='4:3',d=9;for(const q of RATIOS){const[a,b]=q.split(':').map(Number);const e=Math.abs(Math.log(a/b)-r);if(e<d){d=e;best=q}}return best}
+
+/* Kamerfoto */
+async function setRoom(f){if(!f)return;S.room=await loadImg(f,2048);$('roomLbl').textContent='Kamerfoto geladen — tik om te vervangen';S.prods.forEach(p=>p.markers=[]);renderPhoto();refresh()}
+$('roomFile').onchange=e=>setRoom(e.target.files[0]);
+for(const el of [$('roomDrop')]){el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();setRoom(e.dataTransfer.files[0])}}
+
+function renderPhoto(){const ph=$('photo');if(!S.room){return}
+  ph.innerHTML='<img alt="Kamerfoto" src="'+S.room.url+'">'+S.prods.flatMap((p,i)=>p.markers.map((m,j)=>'<div class="mk" data-p="'+p.id+'" data-m="'+j+'" style="left:'+(m.x*100)+'%;top:'+(m.y*100)+'%" title="Tik om te verwijderen">'+(i+1)+'</div>')).join('');
+  ph.classList.toggle('marking',!!S.marking)}
+$('photo').onclick=e=>{if(!S.room)return;const mk=e.target.closest('.mk');
+  if(mk){const p=S.prods.find(q=>q.id==mk.dataset.p);p.markers.splice(+mk.dataset.m,1);renderPhoto();refresh();return}
+  if(!S.marking)return;const p=S.prods.find(q=>q.id===S.marking);if(!p)return;const r=$('photo').getBoundingClientRect();
+  p.markers.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});
+  if(p.markers.length>=Math.max(1,p.qty)){S.marking=null}renderPhoto();renderProds();refresh()};
+
+/* Producten */
+async function addProds(files){for(const f of files){const img=await loadImg(f,1280);S.prods.push({id:S.nextId++,img,name:'',material:'',details:'',qty:1,place:'',markers:[]})}renderProds();refresh()}
+$('prodFile').onchange=e=>{addProds([...e.target.files]);e.target.value=''};
+function renderProds(){$('prods').innerHTML=S.prods.map((p,i)=>`<div class="prod${S.marking===p.id?' marking':''}" data-id="${p.id}">
+  <button class="x" type="button" data-act="del">Verwijder</button>
+  <div class="head"><span class="num">${i+1}</span><img class="thumb" src="${p.img.url}" alt=""><div style="flex:1">
+  <label style="margin-top:0">Product</label><input type="text" data-f="name" value="${esc(p.name)}" placeholder="Bijv. 2,5-zits bank"></div></div>
+  <div class="grid2"><div><label>Bekleding / kleur</label><input type="text" data-f="material" value="${esc(p.material)}" placeholder="Bijv. zwart leer"></div>
+  <div><label>Aantal</label><input type="number" min="1" max="6" data-f="qty" value="${p.qty}"></div></div>
+  <label>Details</label><input type="text" data-f="details" value="${esc(p.details)}" placeholder="Bijv. rvs armleuningen en rvs stervoet">
+  <label>Plaats</label><input type="text" data-f="place" value="${esc(p.place)}" placeholder="Bijv. op de plek van de huidige zwarte bank">
+  <div class="row" style="margin-top:10px"><button type="button" data-act="mark">${S.marking===p.id?'Tik op de foto…':'Markeer plek'} (${p.markers.length})</button>${p.markers.length?'<button type="button" data-act="clear">Wis markeringen</button>':''}</div>
+  </div>`).join('');
+  const h=$('markHint');const p=S.prods.find(q=>q.id===S.marking);h.hidden=!p;if(p)h.textContent='Tik op de kamerfoto waar product '+(S.prods.indexOf(p)+1)+' moet komen'+(p.qty>1?' ('+p.qty+'×)':'')}
+$('prods').oninput=e=>{const f=e.target.dataset.f;if(!f)return;const p=S.prods.find(q=>q.id==e.target.closest('.prod').dataset.id);p[f]=f==='qty'?Math.max(1,parseInt(e.target.value)||1):e.target.value;refresh()};
+$('prods').onclick=e=>{const a=e.target.dataset.act;if(!a)return;const id=+e.target.closest('.prod').dataset.id;const p=S.prods.find(q=>q.id===id);
+  if(a==='del'){S.prods=S.prods.filter(q=>q.id!==id);if(S.marking===id)S.marking=null}
+  if(a==='mark'){if(!S.room){status('Laad eerst een kamerfoto.',true);return}S.marking=S.marking===id?null:id;if(S.marking)p.markers=[];
+    if(S.marking&&matchMedia('(max-width:900px)').matches)$('photo').scrollIntoView({behavior:'smooth'})}
+  if(a==='clear')p.markers=[];
+  renderProds();renderPhoto();refresh()};
+$('extra').oninput=refresh;
+
+/* Prompt */
+const hasMarks=()=>S.prods.some(p=>p.markers.length);
+function buildPrompt(){const L=[];let n=2+(hasMarks()?1:0);
+  L.push('You are a professional interior visualisation artist creating a sales impression for a furniture store customer.');
+  L.push('Edit IMAGE 1 (a real photo of the customer\'s living room) into a photorealistic photograph of the same room with the new furniture described below.');
+  if(hasMarks())L.push('IMAGE 2 is the same room photo with numbered red circles that mark where each numbered product must be placed. Use it ONLY for placement; the circles must NOT appear in the result.');
+  L.push('','NEW FURNITURE (reference product photos follow as separate images):');
+  S.prods.forEach((p,i)=>{const bits=[];bits.push(`${i+1}. ${p.qty>1?p.qty+'× ':''}${p.name||'product'} — reference IMAGE ${n++}.`);
+    if(p.material)bits.push(`Upholstery/colour: ${p.material} (use this instead of the colour in the reference photo if different).`);
+    if(p.details)bits.push(`Details: ${p.details}.`);
+    if(p.place)bits.push(`Placement: ${p.place}.`);
+    if(p.markers.length)bits.push(`Marked with number ${i+1} in IMAGE 2${p.markers.length>1?' ('+p.markers.length+' positions)':''}.`);
+    L.push(bits.join(' '))});
+  const ex=$('extra').value.trim();if(ex)L.push('','OTHER CHANGES:',ex);
+  L.push('','RULES:',
+  '- Copy the exact design, shape, proportions, seams, armrests and base of each reference product; only change colour/material where requested.',
+  '- Remove the old furniture completely wherever new furniture replaces it, and rebuild the floor, rug, wall and curtains behind it naturally.',
+  '- Keep everything else exactly as in IMAGE 1: camera position, perspective, lens, framing, walls, windows, garden view, curtains, floor, rug, plants, lamps, art, decorations and cabinet.',
+  '- Realistic scale relative to the room and to each other; furniture stands firmly on the floor/rug with correct contact shadows and occlusion.',
+  '- Match the room\'s daylight direction, colour temperature, exposure and reflections; leather must look like real leather and stainless steel like real brushed/polished steel.',
+  '- Output one high-quality, sharp, natural-looking interior photograph. No text, labels, numbers, markers, borders or watermarks.');
+  return L.join('\n')}
+function refresh(){if(!S.promptDirty)$('prompt').value=buildPrompt()}
+$('prompt').oninput=()=>{S.promptDirty=true;$('promptState').textContent='Handmatig aangepast — wordt niet meer automatisch bijgewerkt.'};
+$('resetPrompt').onclick=()=>{S.promptDirty=false;$('promptState').textContent='Automatisch opgebouwd uit je invoer.';refresh()};
+
+function markedRoom(){const c=document.createElement('canvas');c.width=S.room.w;c.height=S.room.h;const x=c.getContext('2d');x.drawImage(S.room.el,0,0);
+  const r=Math.max(18,Math.round(S.room.w/45));x.font=`bold ${Math.round(r*1.1)}px sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  S.prods.forEach((p,i)=>p.markers.forEach(m=>{const cx=m.x*c.width,cy=m.y*c.height;x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#e00000';x.fill();x.lineWidth=r/5;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.fillText(String(i+1),cx,cy+1)}));
+  const u=c.toDataURL('image/jpeg',.9);return{b64:u.split(',')[1],mime:'image/jpeg'}}
+
+const part=im=>({inline_data:{mime_type:im.mime,data:im.b64}});
+function status(t,err,busy){const s=$('status');s.className='status'+(err?' err':'');s.innerHTML=(busy?'<span class="spin"></span>':'')+esc(t)}
+
+async function callGemini(parts){const key=$('key').value.trim();if(!key)throw new Error('Vul eerst je API-sleutel in (stap 1).');
+  const model=$('model').value;const ac=new AbortController();const t=setTimeout(()=>ac.abort(),240000);
+  const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:closestRatio(S.room.w,S.room.h)}}};
+  if(model.includes('pro')||model.includes('3.1'))body.generationConfig.imageConfig.imageSize=$('size').value;
+  let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}
+  catch(e){throw new Error(e.name==='AbortError'?'Time-out: het model reageerde niet binnen 4 minuten.':'Geen verbinding met Google: '+e.message)}finally{clearTimeout(t)}
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error('Google API: '+(d.error?.message||r.status));
+  const ps=d.candidates?.[0]?.content?.parts||[];const img=ps.find(p=>p.inlineData||p.inline_data);
+  if(!img){const txt=ps.map(p=>p.text||'').join(' ').trim();throw new Error('Geen beeld ontvangen'+(d.candidates?.[0]?.finishReason?' ('+d.candidates[0].finishReason+')':'')+(txt?': '+txt.slice(0,300):'')+'. Probeer opnieuw of pas de omschrijving aan.')}
+  const id=img.inlineData||img.inline_data;const mime=id.mimeType||id.mime_type||'image/png';return{mime,b64:id.data,url:`data:${mime};base64,${id.data}`}}
+
+function busy(on){for(const b of ['go','again','fixGo'])$(b).disabled=on}
+
+async function generate(){if(!S.room)return status('Laad eerst een kamerfoto (stap 2).',true);
+  if(!S.prods.length&&!$('extra').value.trim())return status('Voeg minstens één product of wijziging toe.',true);
+  S.marking=null;renderProds();renderPhoto();
+  const prompt=S.promptDirty?$('prompt').value:buildPrompt();
+  const parts=[{text:'IMAGE 1 — ROOM PHOTO TO EDIT:'},part(S.room)];
+  if(hasMarks())parts.push({text:'IMAGE 2 — PLACEMENT GUIDE (same room, numbered markers):'},part(markedRoom()));
+  let n=2+(hasMarks()?1:0);S.prods.forEach((p,i)=>parts.push({text:`IMAGE ${n++} — REFERENCE FOR PRODUCT ${i+1}: ${p.name||'product'}`},part(p.img)));
+  parts.push({text:prompt});await run(parts,'Impressie wordt gemaakt… (meestal 20–60 seconden)')}
+
+async function refine(){const fx=$('fix').value.trim();if(!fx)return status('Beschrijf eerst wat er anders moet.',true);const cur=S.versions[S.cur];if(!cur)return;
+  const parts=[{text:'IMAGE 1 — CURRENT INTERIOR IMPRESSION TO EDIT:'},part(cur)];let n=2;
+  S.prods.forEach((p,i)=>parts.push({text:`IMAGE ${n++} — REFERENCE FOR PRODUCT ${i+1}: ${p.name||'product'}${p.material?' (upholstery: '+p.material+')':''}`},part(p.img)));
+  parts.push({text:`Apply ONLY these corrections to IMAGE 1, keep everything else (room, camera, light, other furniture) exactly identical, and keep it a photorealistic interior photograph without any text or markers:\n${fx}`});
+  await run(parts,'Impressie wordt aangepast…')}
+
+async function run(parts,msg){busy(true);status(msg,false,true);const t0=Date.now();
+  try{const im=await callGemini(parts);S.versions.push(im);S.cur=S.versions.length-1;showResult();status('Klaar in '+Math.round((Date.now()-t0)/1000)+' s.')}
+  catch(e){status(e.message,true)}finally{busy(false)}}
+
+function showResult(){const v=S.versions[S.cur];$('resultWrap').hidden=false;$('after').src=v.url;$('beforeImg').src=S.room.url;
+  $('dl').href=v.url;$('dl').download='impressie-'+(S.cur+1)+(v.mime.includes('jpeg')?'.jpg':'.png');
+  $('versions').innerHTML=S.versions.map((x,i)=>`<img src="${x.url}" data-i="${i}" class="${i===S.cur?'on':''}" alt="Versie ${i+1}">`).join('');
+  $('slider').value=0;slide();$('resultWrap').scrollIntoView({behavior:'smooth',block:'start'})}
+function slide(){const v=$('slider').value;$('before').style.width=v+'%';$('beforeImg').style.width=$('cmp').clientWidth+'px'}
+$('slider').oninput=slide;const ro=new ResizeObserver(slide);ro.observe($('cmp'));
+$('versions').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;S.cur=+i;showResult()};
+function curFile(){const v=S.versions[S.cur];const bin=atob(v.b64);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  return new File([a],'impressie-'+(S.cur+1)+(v.mime.includes('jpeg')?'.jpg':'.png'),{type:v.mime})}
+try{$('share').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.png',{type:'image/png'})]}))}catch(e){}
+$('share').onclick=async()=>{try{await navigator.share({files:[curFile()],title:'Interieur impressie'})}catch(e){if(e.name!=='AbortError')status('Delen lukte niet: '+e.message,true)}};
+$('a2hs').hidden=!(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
+$('go').onclick=generate;$('again').onclick=generate;$('fixGo').onclick=refine;
+refresh();
+}
+</script>
+</body>
+</html>
