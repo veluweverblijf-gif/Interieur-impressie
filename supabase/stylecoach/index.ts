@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type, x-stylecoach-code",
+  "Access-Control-Allow-Headers": "content-type, x-stylecoach-code, authorization",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const j = (o: unknown, s = 200) =>
@@ -87,10 +87,22 @@ Deno.serve(async (req) => {
     for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     return j({ mime, b64: btoa(s) });
   }
+  // Toegang: persoonlijke code (losse link) of de login van de Comfora Salescoach (in de app).
   const code = (req.headers.get("x-stylecoach-code") || "").trim();
-  if (!code) return j({ error: "Geen toegangscode" }, 401);
-  const { data: u } = await sb.from("stylecoach_users").select("naam,admin,actief").eq("code", code).maybeSingle();
-  if (!u || !u.actief) return j({ error: "Deze link is niet (meer) geldig. Vraag Nicolaas om een nieuwe." }, 401);
+  const auth = req.headers.get("authorization") || "";
+  let u: { naam: string; admin: boolean; actief: boolean } | null = null;
+  if (code) {
+    const { data } = await sb.from("stylecoach_users").select("naam,admin,actief").eq("code", code).maybeSingle();
+    if (!data || !data.actief) return j({ error: "Deze link is niet (meer) geldig. Vraag Nicolaas om een nieuwe." }, 401);
+    u = data;
+  } else if (auth.startsWith("Bearer ")) {
+    const { data: au } = await sb.auth.getUser(auth.slice(7));
+    if (!au?.user) return j({ error: "Je Salescoach-sessie is verlopen. Open de Salescoach opnieuw." }, 401);
+    const { data: p } = await sb.from("profiles").select("naam,rol,goedgekeurd,verwijderd_at").eq("user_id", au.user.id).maybeSingle();
+    if (!p || p.verwijderd_at || (p.rol !== "eigenaar" && !p.goedgekeurd)) return j({ error: "Je hebt (nog) geen toegang tot de Salescoach." }, 403);
+    u = { naam: p.naam || "collega", admin: p.rol === "eigenaar", actief: true };
+  } else return j({ error: "Geen toegangscode" }, 401);
+  if (!u) return j({ error: "Geen toegang" }, 401);
   const { data: c0 } = await sb.from("stylecoach_config").select("*").eq("id", 1).maybeSingle();
   const c = c0 || {};
   const prov = c.provider || "openai";

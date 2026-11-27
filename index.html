@@ -167,6 +167,8 @@ details.sub2[open] summary::before{content:"– "}
 .acts>*{width:100%}
 .acts [hidden]{display:none}
 
+html.embed header,html.embed footer{display:none}
+html.embed main{padding-top:18px}
 footer{padding:8px 0 32px;color:var(--faint);font-size:13px;text-align:center}
 footer i{font-family:var(--f-display);color:var(--gold);font-size:14px}
 </style>
@@ -291,9 +293,15 @@ function setProv(){const pv=$('prov').value,c=PROV[pv];store.set('ii_prov',pv);
   $('size').innerHTML=c.sizes.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');$('size').value=store.get('ii_size_'+pv)||c.defSize;if(!$('size').value)$('size').value=c.defSize}
 $('prov').value=store.get('ii_prov')||'openai';setProv();
 const FN='https://xhcfjfgbtqykrgzkcjrh.supabase.co/functions/v1/stylecoach';
+/* In de Comfora Salescoach (kader): inloggen met de Salescoach-sessie, die het kader per opdracht aan de app vraagt */
+const EMBED=window.parent!==window&&new URLSearchParams(location.search).get('in')==='salescoach';
+if(EMBED)document.documentElement.classList.add('embed');
+function parentToken(){return new Promise(res=>{const t=setTimeout(()=>{removeEventListener('message',on);res('')},3000);
+  function on(e){if(e.source!==window.parent||!e.data||e.data.sc!=='token')return;clearTimeout(t);removeEventListener('message',on);res(String(e.data.token||''))}
+  addEventListener('message',on);window.parent.postMessage({sc:'token?'},'*')})}
 const urlCode=new URLSearchParams(location.search).get('c');if(urlCode)store.set('sc_code',urlCode);
-S.code=(urlCode||store.get('sc_code')||'').trim();S.team=null;
-$('instel').open=!$('key').value;if(S.code)$('instel').hidden=true;
+S.code=EMBED?'':(urlCode||store.get('sc_code')||'').trim();S.team=null;
+$('instel').open=!$('key').value;if(S.code||EMBED)$('instel').hidden=true;
 const provName=()=>$('prov').selectedOptions[0].textContent.split(' (')[0];const sumUpd=()=>{$('instelSum').textContent=S.team?('Team · '+provName()+(S.team.hasKey?'':' · sleutel ontbreekt')):(provName()+($('key').value?'':' · sleutel ontbreekt'))};sumUpd();$('prov').addEventListener('change',sumUpd);$('key').addEventListener('input',sumUpd);
 $('prov').onchange=setProv;
 $('key').oninput=()=>store.set(PROV[$('prov').value].key,$('key').value.trim());
@@ -462,8 +470,10 @@ async function callOpenAI(parts){const key=$('key').value.trim();if(!key)throw n
   if(!r.ok){const m=d.error?.message||r.status;throw new Error('OpenAI: '+m+(/verif/i.test(m)?' — Verifieer je organisatie op platform.openai.com/settings/organization/general.':'')+(/billing|quota|credit/i.test(m)?' — Koop tegoed op platform.openai.com/settings/organization/billing.':''))}
   const b=d.data?.[0]?.b64_json;if(!b)throw new Error('Geen beeld ontvangen van OpenAI. Probeer opnieuw.');
   const mime='image/png';return{mime,b64:b,url:`data:${mime};base64,${b}`}}
-async function fn(body,ms=30000){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);let r;
-  try{r=await fetch(FN,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-stylecoach-code':S.code},body:JSON.stringify(body)})}
+async function fn(body,ms=30000){const h={'content-type':'application/json'};
+  if(S.code)h['x-stylecoach-code']=S.code;else if(EMBED){const tk=await parentToken();if(tk)h.authorization='Bearer '+tk}
+  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);let r;
+  try{r=await fetch(FN,{method:'POST',signal:ac.signal,headers:h,body:JSON.stringify(body)})}
   catch(e){throw new Error(e.name==='AbortError'?'Time-out: geen antwoord binnen '+Math.round(ms/60000)+' minuten.':'Geen verbinding met de Stylecoach-server.')}finally{clearTimeout(t)}
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Serverfout '+r.status));return d}
 async function callTeam(parts){const r0=S.room.w/S.room.h;
@@ -486,7 +496,7 @@ $('teamSave').onclick=async()=>{const pv=$('prov').value;const body={action:'con
   $('teamSave').disabled=true;$('teamSt').textContent='Opslaan…';
   try{await fn(body);S.team=await fn({action:'whoami'});teamUI();$('teamSt').textContent='Opgeslagen voor het team.'}
   catch(e){$('teamSt').textContent=e.message}finally{$('teamSave').disabled=false}};
-(async()=>{if(!S.code)return;try{S.team=await fn({action:'whoami'});teamUI()}
+(async()=>{if(!S.code&&!EMBED)return;try{S.team=await fn({action:'whoami'});teamUI()}
   catch(e){S.team=null;$('instel').hidden=false;status(e.message,true)}})();
 function busy(on){for(const b of ['go','again','fixGo'])$(b).disabled=on}
 
@@ -520,7 +530,7 @@ function curFile(){const v=S.versions[S.cur];const bin=atob(v.b64);const a=new U
   return new File([a],'comfora-impressie-'+(S.cur+1)+(v.mime.includes('jpeg')?'.jpg':'.png'),{type:v.mime})}
 try{$('share').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.png',{type:'image/png'})]}))}catch(e){}
 $('share').onclick=async()=>{try{await navigator.share({files:[curFile()],title:'Comfora Stylecoach'})}catch(e){if(e.name!=='AbortError')status('Delen lukte niet: '+e.message,true)}};
-$('a2hs').hidden=!(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
+$('a2hs').hidden=EMBED||!(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
 $('photo').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!S.room){e.preventDefault();$('roomFile').click()}};
 $('go').onclick=generate;$('again').onclick=generate;$('fixGo').onclick=refine;
 refresh();
