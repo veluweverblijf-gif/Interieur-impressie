@@ -1,5 +1,4 @@
-# Comfora Stylecoach
+# Verhuisd
 
-iPhone-webapp: kamerfoto + productfoto's → fotorealistische impressie via Google Gemini (Nano Banana Pro).
-
-Open: https://veluweverblijf-gif.github.io/Interieur-impressie/
+De Comfora Stylecoach staat nu op https://comforastylecoach.vercel.app.
+De code staat in de repo `comfora-salescoach`, map `stylecoach/`. Deze pagina stuurt oude links (met `?c=` code) door.
